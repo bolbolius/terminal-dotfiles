@@ -1,0 +1,10 @@
+# Antidote plugin list. Regenerate ~/.zsh_plugins.zsh after editing this file.
+
+Aloxaf/fzf-tab
+ohmyzsh/ohmyzsh path:plugins/eza
+zsh-users/zsh-completions
+
+# Deferred via zsh-defer
+zsh-users/zsh-autosuggestions kind:defer
+zsh-users/zsh-history-substring-search kind:defer
+zdharma-continuum/fast-syntax-highlighting kind:defer

@@ -4,14 +4,34 @@ export PATH="$HOME/.local/bin:$PATH"
 export EDITOR='nano'
 export VISUAL='nano'
 
-# --- Zinit ---
-ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
-if [[ ! -f $ZINIT_HOME/zinit.zsh ]]; then
-    print -P "%F{33}Installing %F{220}ZDHARMA-CONTINUUM%F{33} Zinit...%f"
-    command mkdir -p "$(dirname $ZINIT_HOME)"
-    command git clone https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
+# --- Antidote ---
+ANTIDOTE_HOME="$HOME/.antidote"
+if [[ ! -f $ANTIDOTE_HOME/antidote.zsh ]]; then
+    print -P "%F{33}Installing %F{220}Antidote%F{33}...%f"
+    command git clone --depth=1 https://github.com/mattmc3/antidote.git "$ANTIDOTE_HOME"
 fi
-source "$ZINIT_HOME/zinit.zsh"
+
+zsh_plugins="${ZDOTDIR:-$HOME}/.zsh_plugins"
+if [[ ! ${zsh_plugins}.zsh -nt ${zsh_plugins}.txt ]]; then
+    (
+        source "$ANTIDOTE_HOME/antidote.zsh"
+        antidote bundle <"${zsh_plugins}.txt" >"${zsh_plugins}.zsh"
+    )
+fi
+
+# --- fzf-tab ---
+zstyle ':fzf-tab:*' apply-reset-options true
+zstyle ':fzf-tab:complete:*' fzf-flags '--height=60%'
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 -a --color=always "$realpath"'
+zstyle ':fzf-tab:complete:*' fzf-preview '[[ -d $realpath ]] && eza -1 -a --color=always "$realpath" || head -n 100 "$realpath" 2>/dev/null'
+
+# --- Plugins ---
+zstyle ':omz:plugins:eza' 'dirs-first' yes
+zstyle ':omz:plugins:eza' 'git-status' yes
+zstyle ':omz:plugins:eza' 'header' yes
+zstyle ':omz:plugins:eza' 'icons' yes
+
+source "${zsh_plugins}.zsh"
 
 # --- Options ---
 setopt AUTO_CD
@@ -35,26 +55,6 @@ if [[ -n "$ZCOMPDUMP"(#qN.m+1) ]]; then
 else
   compinit -C
 fi
-
-# --- fzf-tab ---
-zstyle ':fzf-tab:*' apply-reset-options true
-zstyle ':fzf-tab:complete:*' fzf-flags '--height=60%'
-zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 -a --color=always "$realpath"'
-zstyle ':fzf-tab:complete:*' fzf-preview '[[ -d $realpath ]] && eza -1 -a --color=always "$realpath" || head -n 100 "$realpath" 2>/dev/null'
-zinit light Aloxaf/fzf-tab
-
-# --- Plugins ---
-zstyle ':omz:plugins:eza' 'dirs-first' yes
-zstyle ':omz:plugins:eza' 'git-status' yes
-zstyle ':omz:plugins:eza' 'header' yes
-zstyle ':omz:plugins:eza' 'icons' yes
-zinit snippet OMZP::eza
-
-zinit wait lucid for \
-    atload"zicdreplay" blockf zsh-users/zsh-completions \
-    atload"_zsh_autosuggest_start" zsh-users/zsh-autosuggestions \
-    zsh-users/zsh-history-substring-search \
-    zdharma-continuum/fast-syntax-highlighting
 
 # --- Shell Integrations ---
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh --cmd cd)"
@@ -110,6 +110,7 @@ alias code-oss='code'
 
 # --- Banner & Prompt ---
 (( $+commands[fastfetch] )) && [[ -o interactive ]] && fastfetch
+
 if (( $+commands[starship] )); then
   _starship_init="${XDG_CACHE_HOME:-$HOME/.cache}/starship/init.zsh"
   if [[ ! -s $_starship_init || $commands[starship] -nt $_starship_init ]]; then
@@ -131,3 +132,20 @@ fi
 
 starship-full() { export STARSHIP_CONFIG="$HOME/.config/starship-full.toml"; }
 starship-lite() { export STARSHIP_CONFIG="$HOME/.config/starship.toml"; }
+
+# opencode
+export PATH=/home/meytili/.opencode/bin:$PATH
+export PATH="$HOME/.local/share/npm/bin:$PATH"
+
+# pnpm
+export PNPM_HOME="/home/meytili/.local/share/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+# pnpm end
+
+
+export PATH="$PATH:/home/meytili/.local/bin:/home/meytili/.local/share/soar/bin"
+
+source /usr/share/zsh/plugins/xbps-command-not-found/xbps-command-not-found.zsh
