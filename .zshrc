@@ -109,7 +109,6 @@ function code() {
 alias code-oss='code'
 
 # --- Banner & Prompt ---
-(( $+commands[fastfetch] )) && [[ -o interactive ]] && fastfetch
 
 if (( $+commands[starship] )); then
   _starship_init="${XDG_CACHE_HOME:-$HOME/.cache}/starship/init.zsh"
